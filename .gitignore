@@ -1,0 +1,33 @@
+# сборка
+/build/
+/front/node_modules/
+/front/dist/
+/platforms/app/*.syso
+/platforms/app/keystore/
+
+# данные запуска
+data/
+*.exe
+*.apk
+*.aab
+*.ipa
+*.vdb
+*.log
+!**/testdata/**
+
+# ключи и секреты
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+
+# редактор
+/.cursor/
+
+# ОС
+.DS_Store
+Thumbs.db

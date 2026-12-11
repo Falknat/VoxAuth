@@ -1,0 +1,23 @@
+{
+  "id": "ru.voxsel.voxauth",
+  "name": "VoxAuth",
+  "site": "http://127.0.0.1:47801/",
+  "health": "/health",
+  "waitReady": true,
+  "native": "libapp.so",
+  "cleartext": ["127.0.0.1"],
+  "color": "#111317",
+  "accent": "#5eead4",
+  "permissions": ["camera", "notifications", "biometric", "faceid", "vibrate"],
+  "mac": {
+    "category": "public.app-category.utilities",
+    "usage": { "camera": "vAuth scans project pairing QR codes with the camera. / vAuth читает камерой QR-код привязки проекта." }
+  },
+  "ios": {
+    "plist": { "UIBackgroundModes": [] },
+    "usage": {
+      "camera": "vAuth scans project pairing QR codes with the camera. / vAuth читает камерой QR-код привязки проекта.",
+      "faceid": "Answers to projects that require Face ID. / Ответы проектам, которые требуют подтверждения по лицу."
+    }
+  }
+}

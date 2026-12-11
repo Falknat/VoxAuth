@@ -1,0 +1,23 @@
+# сборка и тесты Go
+*.exe
+*.test
+*.out
+*.prof
+coverage.*
+go.work
+go.work.sum
+
+# базы и снимки, созданные при ручном запуске (эталоны тестов — в testdata, они нужны)
+*.vdb
+*.vdb.compact
+*.vdb.restore
+snapshots/
+!**/testdata/**
+
+# редакторы и ОС
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,233 @@
+<script setup>
+import { ref, nextTick } from 'vue'
+import { store, refresh, toast, title } from '../lib/store.js'
+import { api } from '../lib/api.js'
+import { removeKey } from '../lib/bridge.js'
+import Icon from '../components/Icon.vue'
+import WinButtons from '../components/WinButtons.vue'
+import ProjectIcon from '../components/ProjectIcon.vue'
+import { t } from '../lib/i18n.js'
+
+const editing = ref('')
+const label = ref('')
+const asking = ref(null) // привязка, которую спрашивают отвязать
+const busy = ref(false)
+
+const stateText = { online: t('Онлайн'), connecting: t('Подключение…'), offline: t('Офлайн') }
+
+function startEdit(p) {
+  editing.value = p.id
+  label.value = p.label || p.name
+  nextTick(() => document.getElementById('label-' + p.id)?.select())
+}
+
+async function saveLabel(p) {
+  if (editing.value !== p.id) return
+  editing.value = ''
+  const v = label.value.trim()
+  if (!v || v === title(p)) return
+  try {
+    await api.rename(p.id, v === p.name ? '' : v)
+    refresh()
+  } catch (e) {
+    toast(e.message, 'error')
+  }
+}
+
+// openLinks — экран списка привязок проекта, если проект его ведёт
+function openLinks(p) {
+  if (editing.value !== p.id && p.links?.items?.length) store.linksFor = p.id
+}
+
+// unpair — после подтверждения в окне asking
+async function unpair() {
+  const p = asking.value
+  if (!p || busy.value) return
+  busy.value = true
+  try {
+    await api.unpair(p.id)
+    if (p.biometric) removeKey(p.alias)
+    toast(t('«{name}» отвязан', { name: title(p) }))
+    refresh()
+    asking.value = null
+  } catch (e) {
+    toast(e.message, 'error')
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="page">
+    <div class="page-head top" data-vwebview-drag>
+      <h1>{{ t('Проекты') }}</h1>
+      <button v-if="store.state.pairings.length" class="icon-btn" data-vwebview-drag="false" :aria-label="t('Перенести на другое устройство')"
+        :title="t('Перенести на другое устройство')" @click="store.transfer = true"><Icon name="transfer" :size="22" /></button>
+      <button v-else class="icon-btn" data-vwebview-drag="false" :aria-label="t('Перенести с другого устройства')"
+        :title="t('Перенести с другого устройства')" @click="store.adding = true"><Icon name="transfer" :size="22" /></button>
+      <button class="icon-btn accent" data-vwebview-drag="false" :aria-label="t('Привязать')" @click="store.adding = true"><Icon name="plus" :size="26" /></button>
+      <WinButtons />
+    </div>
+
+    <div v-if="store.state.pairings.length" class="list-in">
+      <div v-for="p in store.state.pairings" :key="p.id" class="item row">
+        <button class="picon" :aria-label="t('Сменить иконку')" @click="store.iconFor = p.id"><ProjectIcon :name="p.icon" :size="30" /></button>
+        <span class="grow" :class="{ tap: p.links?.items?.length }" @click="openLinks(p)">
+          <span class="name-row">
+            <button class="pen" :aria-label="t('Переименовать')" @click.stop="startEdit(p)"><Icon name="edit" :size="15" /></button>
+            <input v-if="editing === p.id" :id="'label-' + p.id" v-model="label" class="name-edit" maxlength="64"
+              @keydown.enter="saveLabel(p)" @keydown.esc="editing = ''" @blur="saveLabel(p)">
+            <span v-else class="name ellipsis">{{ title(p) }}</span>
+          </span>
+          <span class="sub row small" :class="p.state">
+            <span class="dot" :class="p.state" />
+            <span class="ellipsis">{{ stateText[p.state] || p.state }}<template v-if="p.comment"><span class="muted"> · {{ p.comment }}</span></template></span>
+          </span>
+        </span>
+        <button v-if="p.links?.items?.length" class="people" :aria-label="p.links.title || t('Привязки')" @click="store.linksFor = p.id">
+          <Icon name="user" :size="16" />{{ p.links.items.length }}
+        </button>
+        <span v-if="p.requests.length" class="count">{{ p.requests.length }}</span>
+        <button class="act del" :disabled="busy" :aria-label="t('Отвязать')" :title="t('Отвязать')" @click="asking = p">
+          <Icon name="trash" :size="19" />
+        </button>
+      </div>
+    </div>
+
+    <div v-else class="empty">
+      <div class="hero"><Icon name="layers" :size="88" /></div>
+      <h2>{{ t('Проектов нет') }}</h2>
+      <p>{{ t('Привяжите сайт или сервис, который поддерживает vAuth.') }}</p>
+      <button class="btn primary" @click="store.adding = true"><Icon name="plus" :size="20" />{{ t('Привязать') }}</button>
+    </div>
+
+    <Teleport to=".shell">
+      <Transition name="ask">
+        <div v-if="asking" class="ask-back" @click.self="!busy && (asking = null)">
+          <div class="ask">
+            <div class="ask-icon"><Icon name="trash" :size="26" /></div>
+            <h2>{{ t('Отвязать «{name}»?', { name: title(asking) }) }}</h2>
+            <p>{{ t('Проект перестанет присылать вопросы на это устройство. Вернуть можно только новой привязкой.') }}</p>
+            <button class="btn danger block" :disabled="busy" @click="unpair">
+              <span v-if="busy" class="spinner" />{{ t('Отвязать') }}
+            </button>
+            <button class="btn ghost block" :disabled="busy" @click="asking = null">{{ t('Отмена') }}</button>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+  </div>
+</template>
+
+<style scoped>
+.page-head.top { padding: 0 22px 0 26px; }
+.list-in { padding: 0 22px 0 26px; }
+.item { gap: 10px; padding: 14px 0; }
+.item + .item { border-top: 1px solid var(--line); }
+.picon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: 0 4px 0 -2px; /* у иконок Lucide поле 2/24 внутри — рисунок вровень с заголовком */
+  color: var(--accent);
+  transition: filter .15s;
+}
+.picon:hover { filter: drop-shadow(0 0 8px var(--glow)); }
+.name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.name { min-width: 0; font-weight: 600; font-size: 16px; }
+.pen { flex: none; display: grid; place-items: center; color: var(--muted); transition: color .15s; }
+.pen:hover { color: var(--accent); }
+.name-edit {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--accent);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  outline: none;
+}
+.sub { gap: 6px; margin-top: 3px; color: var(--muted); }
+.sub.online { color: var(--accent); }
+.sub.connecting { color: var(--warn); }
+.act {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: color .15s, background .15s;
+}
+.act:hover { color: var(--text); background: var(--surface-2); }
+.del:hover { color: var(--danger); background: rgba(248, 113, 113, .14); }
+.ask-back {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px 16px calc(var(--bottom) + 16px);
+  background: rgba(0, 0, 0, .55);
+}
+.ask {
+  width: 100%;
+  padding: 24px 20px 12px;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  background: #15211c;
+  text-align: center;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, .4);
+}
+.ask-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--danger);
+  background: rgba(248, 113, 113, .14);
+}
+.ask h2 { margin: 0 0 8px; font-size: 20px; overflow-wrap: anywhere; }
+.ask p { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.ask .btn + .btn { margin-top: 6px; }
+.ask-enter-active, .ask-leave-active { transition: opacity .2s; }
+.ask-enter-active .ask, .ask-leave-active .ask { transition: transform .25s ease; }
+.ask-enter-from, .ask-leave-to { opacity: 0; }
+.ask-enter-from .ask, .ask-leave-to .ask { transform: translateY(24px); }
+.empty p { margin: 0 0 24px; }
+.grow.tap { cursor: pointer; }
+.people {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px 0 7px;
+  border-radius: 13px;
+  background: rgba(52, 232, 158, .12);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background .15s;
+}
+.people:hover { background: rgba(52, 232, 158, .2); }
+.count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+</style>
