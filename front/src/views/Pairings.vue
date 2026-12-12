@@ -11,7 +11,54 @@ import { t } from '../lib/i18n.js'
 const editing = ref('')
 const label = ref('')
 const asking = ref(null) // привязка, которую спрашивают отвязать
+// local — убрать только с устройства (долгое нажатие), проекту не сообщая
+const local = ref(false)
 const busy = ref(false)
+
+// Долгое нажатие на строку — убрать проект только отсюда. Сдвиг пальца (прокрутка) или отпустили
+// раньше — отмена; после срабатывания щелчок по кнопке под пальцем не проходит.
+const HOLD_MS = 3000
+const holding = ref('')
+let holdTimer = 0
+let holdFrom = null
+let held = false
+
+function holdStart(p, e) {
+  if (e.button > 0 || busy.value || editing.value === p.id) return
+  holdCancel()
+  held = false
+  holding.value = p.id
+  holdFrom = { x: e.clientX, y: e.clientY }
+  holdTimer = setTimeout(() => {
+    holding.value = ''
+    held = true
+    navigator.vibrate?.(40)
+    local.value = true
+    asking.value = p
+  }, HOLD_MS)
+}
+
+function holdMove(e) {
+  if (holdFrom && Math.hypot(e.clientX - holdFrom.x, e.clientY - holdFrom.y) > 10) holdCancel()
+}
+
+function holdCancel() {
+  clearTimeout(holdTimer)
+  holding.value = ''
+  holdFrom = null
+}
+
+function holdClick(e) {
+  if (!held) return
+  held = false
+  e.stopPropagation()
+  e.preventDefault()
+}
+
+function askUnpair(p) {
+  local.value = false
+  asking.value = p
+}
 
 const stateText = { online: t('Онлайн'), connecting: t('Подключение…'), offline: t('Офлайн') }
 
@@ -34,9 +81,21 @@ async function saveLabel(p) {
   }
 }
 
-// openLinks — экран списка привязок проекта, если проект его ведёт
+// openLinks — щелчок по строке: тестовый проект присылает вопрос, остальные открывают список
+// привязок, если проект его ведёт
 function openLinks(p) {
-  if (editing.value !== p.id && p.links?.items?.length) store.linksFor = p.id
+  if (editing.value === p.id) return
+  if (p.demo) demoAsk(p)
+  else if (p.links?.items?.length) store.linksFor = p.id
+}
+
+// demoAsk — тестовый проект присылает вопрос: карточка откроется событием open, как от настоящего
+async function demoAsk(p) {
+  try {
+    await api.demoAsk(p.id)
+  } catch (e) {
+    toast(e.message, 'error')
+  }
 }
 
 // unpair — после подтверждения в окне asking
@@ -45,9 +104,10 @@ async function unpair() {
   if (!p || busy.value) return
   busy.value = true
   try {
-    await api.unpair(p.id)
+    if (local.value) await api.forget(p.id)
+    else await api.unpair(p.id)
     if (p.biometric) removeKey(p.alias)
-    toast(t('«{name}» отвязан', { name: title(p) }))
+    toast(local.value ? t('«{name}» убран с устройства', { name: title(p) }) : t('«{name}» отвязан', { name: title(p) }))
     refresh()
     asking.value = null
   } catch (e) {
@@ -71,9 +131,11 @@ async function unpair() {
     </div>
 
     <div v-if="store.state.pairings.length" class="list-in">
-      <div v-for="p in store.state.pairings" :key="p.id" class="item row">
+      <div v-for="p in store.state.pairings" :key="p.id" class="item row" :class="{ holding: holding === p.id }"
+        @pointerdown="holdStart(p, $event)" @pointermove="holdMove" @pointerup="holdCancel" @pointercancel="holdCancel"
+        @pointerleave="holdCancel" @click.capture="holdClick" @contextmenu.prevent>
         <button class="picon" :aria-label="t('Сменить иконку')" @click="store.iconFor = p.id"><ProjectIcon :name="p.icon" :size="30" /></button>
-        <span class="grow" :class="{ tap: p.links?.items?.length }" @click="openLinks(p)">
+        <span class="grow" :class="{ tap: p.demo || p.links?.items?.length }" @click="openLinks(p)">
           <span class="name-row">
             <button class="pen" :aria-label="t('Переименовать')" @click.stop="startEdit(p)"><Icon name="edit" :size="15" /></button>
             <input v-if="editing === p.id" :id="'label-' + p.id" v-model="label" class="name-edit" maxlength="64"
@@ -88,8 +150,10 @@ async function unpair() {
         <button v-if="p.links?.items?.length" class="people" :aria-label="p.links.title || t('Привязки')" @click="store.linksFor = p.id">
           <Icon name="user" :size="16" />{{ p.links.items.length }}
         </button>
+        <button v-if="p.demo" class="people ask-demo" :aria-label="t('Прислать тестовый вопрос')" :title="t('Прислать тестовый вопрос')"
+          @click="demoAsk(p)"><Icon name="bell" :size="17" /></button>
         <span v-if="p.requests.length" class="count">{{ p.requests.length }}</span>
-        <button class="act del" :disabled="busy" :aria-label="t('Отвязать')" :title="t('Отвязать')" @click="asking = p">
+        <button class="act del" :disabled="busy" :aria-label="t('Отвязать')" :title="t('Отвязать')" @click="askUnpair(p)">
           <Icon name="trash" :size="19" />
         </button>
       </div>
@@ -107,10 +171,16 @@ async function unpair() {
         <div v-if="asking" class="ask-back" @click.self="!busy && (asking = null)">
           <div class="ask">
             <div class="ask-icon"><Icon name="trash" :size="26" /></div>
-            <h2>{{ t('Отвязать «{name}»?', { name: title(asking) }) }}</h2>
-            <p>{{ t('Проект перестанет присылать вопросы на это устройство. Вернуть можно только новой привязкой.') }}</p>
+            <template v-if="local">
+              <h2>{{ t('Убрать «{name}» с устройства?', { name: title(asking) }) }}</h2>
+              <p>{{ t('Проект об этом не узнает и будет считать устройство привязанным, но его вопросы сюда больше не придут. Вернуть можно только новой привязкой.') }}</p>
+            </template>
+            <template v-else>
+              <h2>{{ t('Отвязать «{name}»?', { name: title(asking) }) }}</h2>
+              <p>{{ t('Проект перестанет присылать вопросы на это устройство. Вернуть можно только новой привязкой.') }}</p>
+            </template>
             <button class="btn danger block" :disabled="busy" @click="unpair">
-              <span v-if="busy" class="spinner" />{{ t('Отвязать') }}
+              <span v-if="busy" class="spinner" />{{ local ? t('Убрать') : t('Отвязать') }}
             </button>
             <button class="btn ghost block" :disabled="busy" @click="asking = null">{{ t('Отмена') }}</button>
           </div>
@@ -123,7 +193,16 @@ async function unpair() {
 <style scoped>
 .page-head.top { padding: 0 22px 0 26px; }
 .list-in { padding: 0 22px 0 26px; }
-.item { gap: 10px; padding: 14px 0; }
+.item {
+  gap: 10px;
+  padding: 14px 0;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: background .2s;
+}
+/* долгое нажатие: строка наливается красным к моменту срабатывания (HOLD_MS) */
+.item.holding { background: rgba(248, 113, 113, .14); transition: background 3s linear; }
 .item + .item { border-top: 1px solid var(--line); }
 .picon {
   flex: none;
@@ -139,6 +218,8 @@ async function unpair() {
 .pen { flex: none; display: grid; place-items: center; color: var(--muted); transition: color .15s; }
 .pen:hover { color: var(--accent); }
 .name-edit {
+  -webkit-user-select: text;
+  user-select: text;
   flex: 1;
   min-width: 0;
   padding: 0;
@@ -218,6 +299,7 @@ async function unpair() {
   transition: background .15s;
 }
 .people:hover { background: rgba(52, 232, 158, .2); }
+.ask-demo { width: 34px; height: 34px; padding: 0; border-radius: 50%; justify-content: center; }
 .count {
   min-width: 22px;
   height: 22px;

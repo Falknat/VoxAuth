@@ -57,9 +57,12 @@ type PairStart struct {
 
 // StartPair разбирает строку привязки (из QR или введённую руками).
 func (c *Core) StartPair(s string) (*PairStart, error) {
-	p, err := protocol.ParsePairing(s)
-	if err != nil {
-		return nil, userError(err)
+	p := demoPairing()
+	if !isDemo(s) {
+		var err error
+		if p, err = protocol.ParsePairing(s); err != nil {
+			return nil, userError(err)
+		}
 	}
 	if p.Biometric && !c.opt.Keys.External() && c.opt.Keys.Biometry() == "" {
 		return nil, ErrNoBiometry
@@ -135,6 +138,9 @@ func (c *Core) FinishPair(ctx context.Context, in PairInput) (*PairOutcome, erro
 		d.devPub, d.devPriv = pub, priv
 	}
 
+	if d.p.Mode == modeDemo {
+		return c.finishDemoPair(d)
+	}
 	name := c.deviceName(in.Model)
 	if d.p.Mode == protocol.ModePoll {
 		return c.finishPollPair(ctx, d, strings.TrimSpace(in.PIN), name)
@@ -226,6 +232,20 @@ func (c *Core) Unpair(ctx context.Context, id string) error {
 		return errNoPairing
 	}
 	l.unpair(ctx)
+	l.stop()
+	c.dropPairing(id)
+	return nil
+}
+
+// Forget — убрать привязку только с устройства: проект не узнаёт и считает устройство привязанным
+// (сервер недоступен навсегда, проект закрыт). Его вопросы сюда больше не придут.
+func (c *Core) Forget(id string) error {
+	c.mu.Lock()
+	l := c.links[id]
+	c.mu.Unlock()
+	if l == nil {
+		return errNoPairing
+	}
 	l.stop()
 	c.dropPairing(id)
 	return nil
@@ -377,11 +397,14 @@ func (c *Core) Answer(ctx context.Context, in AnswerInput) (*AnswerOutcome, erro
 	if ask != nil {
 		return &AnswerOutcome{Sign: ask}, nil
 	}
-	if poll {
+	switch {
+	case p.Mode == modeDemo:
+		// тестовый проект: ответ подписан, как настоящий, но отправлять его некуда
+	case poll:
 		if sig, err = rsToDER(sig); err == nil {
 			_, err = l.pollSend(ctx, msg, sig)
 		}
-	} else {
+	default:
 		err = l.answer(ctx, protocol.AnswerRequest{RequestID: r.ID, Button: btn.ID, TS: ts, Sig: sig})
 	}
 	code := client.Code(err)
@@ -442,7 +465,7 @@ func (c *Core) Action(ctx context.Context, in ActionInput) (*ActionOutcome, erro
 		return nil, errNoPairing
 	}
 	p, it, ok := l.linkItem(in.Link)
-	if in.Link != "" && !ok {
+	if in.Link != "" && !ok || p.Mode == modeDemo {
 		return &ActionOutcome{Error: protocol.ErrNotFound}, nil
 	}
 	ts := in.TS

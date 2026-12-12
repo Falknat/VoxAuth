@@ -99,6 +99,10 @@ func (c *Core) Transfer(_ context.Context, in TransferInput) (*TransferOutcome, 
 	var items []transferItem
 	var names []string
 	for _, p := range all {
+		if p.Mode == modeDemo {
+			out.Failed = append(out.Failed, TransferFail{ID: p.ID, Name: p.Title(), Error: T("тестовый проект не переносится — привяжите его заново")})
+			continue
+		}
 		if len(p.DeviceKey) == 0 {
 			out.Failed = append(out.Failed, TransferFail{ID: p.ID, Name: p.Title(), Error: T("ключ в железе телефона — привяжите проект на новом устройстве заново")})
 			continue

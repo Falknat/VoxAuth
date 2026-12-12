@@ -9,7 +9,8 @@
 </h1>
 
 <p align="center">
-  Confirm logins and actions on your site from your phone — with one swipe.
+  Confirm logins and actions on your site from your phone — with one swipe.<br>
+  Self-hosted push 2FA / MFA server and authenticator app for websites, SSH and proxies — no TOTP codes, SMS or cloud.
 </p>
 
 <p align="center">
@@ -80,6 +81,23 @@ sequenceDiagram
     A->>S: Answer signed with the device key (ECDSA P-256)
     S->>U: Access granted
 ```
+
+## Try it in a minute — no site needed
+
+The app has a built-in test project: pairing, a question, the swipe and the signed answer work exactly
+as with a real project, but nothing leaves the device.
+
+<img src="demo-qr.png" width="160" align="right" alt="Test project QR code: vauth1:demo">
+
+1. Install VoxAuth (Android, Windows, macOS, Linux — [Releases](https://github.com/Falknat/VoxAuth/releases);
+   iOS — TestFlight).
+2. Tap **+** and scan this QR code — or paste `vauth1:demo` into the key field and tap **Continue**.
+3. Tap **Pair**: **Test project** appears under **Projects**.
+4. Tap its row or the bell — a sign-in request opens with sound (or as a notification when the app
+   is hidden). Swipe **Allow** or **Deny**.
+
+To remove it — the trash icon, as with any project.
+<br clear="right">
 
 ## Features
 

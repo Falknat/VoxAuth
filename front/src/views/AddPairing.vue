@@ -11,6 +11,8 @@ import { t } from '../lib/i18n.js'
 const phone = isAndroid || store.state.platform === 'ios'
 const step = ref('input') // input | confirm | imported | done
 const camera = ref(phone)
+// камеры нет или система её не даёт — кнопку «Камера» не показывать
+const noCamera = ref(false)
 const text = ref('')
 const busy = ref(false)
 const error = ref('')
@@ -220,7 +222,8 @@ onBeforeUnmount(() => {
       </div>
 
       <template v-if="step === 'input'">
-        <Scanner v-if="camera" @found="begin" @fail="(m) => { error = m; camera = false }" />
+        <Scanner v-if="camera" @found="begin" @fail="(m) => { error = m; camera = false }"
+          @missing="camera = false; noCamera = true" />
         <p v-if="camera" class="muted small center">{{ t('Наведите камеру на QR-код привязки или переноса') }}</p>
 
         <div class="or" v-if="camera"><span>{{ t('или') }}</span></div>
@@ -236,7 +239,7 @@ onBeforeUnmount(() => {
         <div class="sources">
           <button class="btn" @click="fromClipboard"><Icon name="clipboard" :size="18" />{{ t('Из буфера') }}</button>
           <label class="btn"><Icon name="image" :size="18" />{{ t('Картинка') }}<input type="file" accept="image/*" hidden @change="onFile"></label>
-          <button v-if="!camera" class="btn" @click="error = ''; camera = true"><Icon name="camera" :size="18" />{{ t('Камера') }}</button>
+          <button v-if="!camera && !noCamera" class="btn" @click="error = ''; camera = true"><Icon name="camera" :size="18" />{{ t('Камера') }}</button>
         </div>
 
         <div v-if="error" class="error">{{ error }}</div>

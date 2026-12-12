@@ -33,6 +33,9 @@ const en = {
   'Хорошо': 'OK',
   'или': 'or',
 
+  // тестовый проект
+  'Прислать тестовый вопрос': 'Send a test request',
+
   // экран ожидания
   'Привяжите проект': 'Pair a project',
   'Отсканируйте QR-код на сайте или вставьте ключ привязки — и проект сможет спрашивать вас о входах и действиях.':
@@ -82,7 +85,6 @@ const en = {
 
   // камера
   'Нет доступа к камере': 'No camera access',
-  'Камера не найдена': 'Camera not found',
   'Фонарик': 'Flashlight',
   'Выключить фонарик': 'Turn off flashlight',
 
@@ -124,6 +126,11 @@ const en = {
   'Отвязать «{name}»?': 'Unpair “{name}”?',
   'Проект перестанет присылать вопросы на это устройство. Вернуть можно только новой привязкой.':
     'The project will stop sending questions to this device. Only a new pairing can bring it back.',
+  'Убрать «{name}» с устройства?': 'Remove “{name}” from this device?',
+  'Проект об этом не узнает и будет считать устройство привязанным, но его вопросы сюда больше не придут. Вернуть можно только новой привязкой.':
+    'The project will not be told and will still consider this device paired, but its questions will no longer arrive here. Only a new pairing can bring it back.',
+  'Убрать': 'Remove',
+  '«{name}» убран с устройства': '“{name}” removed from this device',
 
   // список привязок
   'Отменить': 'Revoke',

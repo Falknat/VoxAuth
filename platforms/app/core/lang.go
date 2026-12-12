@@ -69,6 +69,16 @@ var enText = map[string]string{
 	"Убрать в строку меню":              "Hide to Menu Bar",
 	"Перенос «%s» на другое устройство": "Transfer “%s” to another device",
 
+	// тестовый проект (demo.go)
+	"Тестовый проект":          "Test project",
+	"Проверка vAuth без сайта": "Try vAuth without a website",
+	"Вход в панель":            "Panel sign-in",
+	"Тестовый вопрос: так выглядит запрос на вход. Ответ никуда не отправляется.": "Test request: this is what a sign-in request looks like. The answer is not sent anywhere.",
+	"Страна":       "Country",
+	"Нидерланды":   "Netherlands",
+	"Браузер":      "Browser",
+	"Пользователь": "User",
+
 	"Для окна vAuth нужен Microsoft Edge WebView2 Runtime — в системе его нет.\n\nОткрыть страницу загрузки?": "vAuth needs Microsoft Edge WebView2 Runtime, which is not installed.\n\nOpen the download page?",
 
 	"Не найден WebKitGTK: установите пакет webkit2gtk-4.1 (Arch: webkit2gtk-4.1, Debian и Ubuntu: libwebkit2gtk-4.1-0, Fedora: webkit2gtk4.1).": "WebKitGTK not found: install webkit2gtk-4.1 (Arch: webkit2gtk-4.1, Debian and Ubuntu: libwebkit2gtk-4.1-0, Fedora: webkit2gtk4.1).",
@@ -116,6 +126,8 @@ var enParts = [][2]string{
 	{"ключ отпечатка не заведён", "no fingerprint key set up"},
 	{"это не код переноса vAuth", "this is not a vAuth transfer code"},
 	{"код переноса испорчен", "the transfer code is corrupted"},
+	{"тестовый проект не переносится — привяжите его заново", "the test project is not transferred — pair it again"},
+	{"это не тестовый проект", "this is not a test project"},
 
 	// база и запуск
 	{"программа уже запущена", "the app is already running"},

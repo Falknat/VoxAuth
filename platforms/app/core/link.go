@@ -78,8 +78,12 @@ func (l *link) stop() {
 
 func (l *link) run(sess *client.Session) {
 	defer close(l.done)
-	if l.p.Mode == protocol.ModePoll {
+	switch l.p.Mode {
+	case protocol.ModePoll:
 		l.runPoll()
+		return
+	case modeDemo:
+		l.runDemo()
 		return
 	}
 	project, err := protocol.DecodePublic(l.p.Project)
@@ -458,8 +462,11 @@ func (l *link) restart() {
 
 // probe — после сна: давно молчащее соединение переоткрыть и дождаться входа.
 func (l *link) probe(ctx context.Context) {
-	if l.p.Mode == protocol.ModePoll {
+	switch l.p.Mode {
+	case protocol.ModePoll:
 		l.wake()
+		return
+	case modeDemo:
 		return
 	}
 	l.mu.Lock()
@@ -496,7 +503,7 @@ func (l *link) view() PairingView {
 	defer l.mu.Unlock()
 	v := PairingView{
 		ID: l.p.ID, Name: l.p.Name, Label: l.p.Label, Icon: l.p.Icon, Comment: l.p.Comment, URLs: slices.Clone(l.p.URLs),
-		Biometric: l.p.Biometric, Alias: l.p.Alias, Created: l.p.Created, State: l.state, Error: T(l.err),
+		Biometric: l.p.Biometric, Alias: l.p.Alias, Created: l.p.Created, State: l.state, Error: T(l.err), Demo: l.p.Mode == modeDemo,
 		Requests: make([]protocol.Request, 0, len(l.reqs)), Links: l.localLinks(),
 	}
 	for _, r := range l.reqs {
@@ -544,8 +551,11 @@ func (l *link) answer(ctx context.Context, r protocol.AnswerRequest) error {
 
 // unpair — сказать серверу, что устройство отвязывается; нет связи — не ждать.
 func (l *link) unpair(ctx context.Context) {
-	if l.p.Mode == protocol.ModePoll {
+	switch l.p.Mode {
+	case protocol.ModePoll:
 		l.pollUnpair(ctx)
+		return
+	case modeDemo:
 		return
 	}
 	l.mu.Lock()

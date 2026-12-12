@@ -50,6 +50,10 @@ export const api = {
   rename: (id, label) => call('PUT', `/api/pairings/${encodeURIComponent(id)}`, { label }),
   setIcon: (id, icon) => call('PUT', `/api/pairings/${encodeURIComponent(id)}/icon`, { icon }),
   unpair: (id) => call('DELETE', `/api/pairings/${encodeURIComponent(id)}`),
+  // убрать только с устройства, проекту не сообщая
+  forget: (id) => call('POST', `/api/pairings/${encodeURIComponent(id)}/forget`),
+  // тестовый проект: прислать себе вопрос
+  demoAsk: (id) => call('POST', `/api/pairings/${encodeURIComponent(id)}/demo`),
   // картинка в JSON base64: на iOS тело-Blob до программы не доходит
   qr: async (blob) => call('POST', '/api/qr', { image: await base64(blob) }),
   show: () => call('POST', '/api/show'),

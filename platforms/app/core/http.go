@@ -104,6 +104,12 @@ func (c *Core) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/pairings/{id}", func(w http.ResponseWriter, r *http.Request) {
 		respond(w, struct{}{}, c.Unpair(r.Context(), r.PathValue("id")))
 	})
+	mux.HandleFunc("POST /api/pairings/{id}/forget", func(w http.ResponseWriter, r *http.Request) {
+		respond(w, struct{}{}, c.Forget(r.PathValue("id")))
+	})
+	mux.HandleFunc("POST /api/pairings/{id}/demo", func(w http.ResponseWriter, r *http.Request) {
+		respond(w, struct{}{}, c.DemoAsk(r.PathValue("id")))
+	})
 	// кадр камеры или картинка: PNG / JPEG телом запроса или {"image": base64}
 	mux.HandleFunc("POST /api/qr", func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(io.LimitReader(r.Body, 24<<20))

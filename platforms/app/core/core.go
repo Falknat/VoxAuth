@@ -257,6 +257,7 @@ type PairingView struct {
 	Error     string             `json:"error,omitempty"`
 	Requests  []protocol.Request `json:"requests"`
 	Links     *protocol.Links    `json:"links,omitempty"` // список привязок от проекта
+	Demo      bool               `json:"demo,omitempty"`  // тестовый проект: вопрос — по кнопке (DemoAsk)
 }
 
 // State — всё, что рисует страница.

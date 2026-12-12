@@ -6,7 +6,9 @@ import { api } from '../lib/api.js'
 import { cameraAllowed, nativeScanner, qr } from '../lib/bridge.js'
 import { t } from '../lib/i18n.js'
 
-const emit = defineEmits(['found', 'fail'])
+// fail — доступ к камере запрещён (текст для человека); missing — камеры нет или система её не
+// даёт (Mac, iPad в окне): без сообщения, привязка остаётся по ключу и картинке
+const emit = defineEmits(['found', 'fail', 'missing'])
 
 // Android с новой прокладкой: картинку камеры кладёт прокладка (Camera2 и ZXing, как системная
 // камера) ровно в квадрат .scanner, код ищет только в нём. Квадрат и всё вокруг рисует страница;
@@ -59,7 +61,8 @@ async function native() {
   if (r?.text) return emit('found', r.text)
   // прокладка отдаёт камеру, когда приложение уходит в фон, — вернулись, открыть снова
   if (r?.error === 'canceled' || r?.error === 'busy') return resumeWhenVisible()
-  emit('fail', r?.error === 'denied' ? t('Нет доступа к камере') : t('Камера не найдена'))
+  if (r?.error === 'denied') emit('fail', t('Нет доступа к камере'))
+  else emit('missing')
 }
 
 function resumeWhenVisible() {
@@ -123,7 +126,8 @@ async function start() {
       audio: false,
     })
   } catch (e) {
-    emit('fail', e?.name === 'NotAllowedError' ? t('Нет доступа к камере') : t('Камера не найдена'))
+    if (e?.name === 'NotAllowedError') emit('fail', t('Нет доступа к камере'))
+    else emit('missing')
     return
   }
   if (stopped) return stop()
@@ -232,8 +236,11 @@ onBeforeUnmount(stop)
 </template>
 
 <style scoped>
+/* на широком экране (iPad) квадрат во всю ширину выталкивал кнопки за низ — не выше ~половины экрана */
 .scanner {
   position: relative;
+  width: min(100%, 420px, 45vh);
+  margin: 0 auto;
   aspect-ratio: 1;
   border-radius: 20px;
   overflow: hidden;
