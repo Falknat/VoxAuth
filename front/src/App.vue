@@ -10,6 +10,8 @@ import AddPairing from './views/AddPairing.vue'
 import IconPicker from './views/IconPicker.vue'
 import Transfer from './views/Transfer.vue'
 import Links from './views/Links.vue'
+import NewFolder from './views/NewFolder.vue'
+import RemovePairing from './views/RemovePairing.vue'
 import { t } from './lib/i18n.js'
 
 const tabs = [
@@ -20,6 +22,8 @@ const tabs = [
 // вопрос — поверх всего: листы закрываются, где бы человек ни был
 function openRequest(id) {
   store.adding = false
+  store.newFolder = false
+  store.removeFor = ''
   store.transfer = false
   store.iconFor = ''
   store.linksFor = ''
@@ -86,6 +90,12 @@ onMounted(async () => {
 
     <Transition name="sheet">
       <AddPairing v-if="store.adding" />
+    </Transition>
+    <Transition name="sheet">
+      <NewFolder v-if="store.newFolder" />
+    </Transition>
+    <Transition name="sheet">
+      <RemovePairing v-if="store.removeFor" />
     </Transition>
     <Transition name="sheet">
       <IconPicker v-if="store.iconFor" />

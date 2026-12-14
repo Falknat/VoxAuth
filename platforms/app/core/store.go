@@ -32,6 +32,8 @@ type Pairing struct {
 	Created   int64    `json:"created"`
 	Mode      string   `json:"mode,omitempty"` // protocol.ModePoll — простой режим: Project пуст, URLs — один адрес сайта
 	Pin       string   `json:"pin,omitempty"`  // простой режим: отпечаток самоподписанного сертификата сайта (protocol.PinOf)
+	Folder    string   `json:"folder,omitempty"` // своя папка (folders.go); "" — общий список
+	Order     int      `json:"order,omitempty"`  // место в папке или общем списке; 0 — не задано
 }
 
 // identity — проект и привязка в нём: одну и ту же привязку дважды не принимаем.
@@ -51,6 +53,7 @@ func pairIdentity(mode string, urls []string, project, remote string) string {
 type store struct {
 	db       *dbvox.DB
 	pairings dbvox.Table[Pairing]
+	folders  dbvox.Table[Folder]
 }
 
 // openStore — база в dir; значения шифруются ключом из файла db.key. Файл ключа закрыт protect
@@ -95,6 +98,7 @@ func openStore(dir string, protect, unprotect func([]byte) ([]byte, error)) (*st
 	return &store{
 		db:       db,
 		pairings: dbvox.NewTable[Pairing](db, "pairings").Key("id"),
+		folders:  dbvox.NewTable[Folder](db, "folders").Key("id"),
 	}, nil
 }
 

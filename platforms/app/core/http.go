@@ -110,6 +110,44 @@ func (c *Core) Handler() http.Handler {
 	mux.HandleFunc("POST /api/pairings/{id}/demo", func(w http.ResponseWriter, r *http.Request) {
 		respond(w, struct{}{}, c.DemoAsk(r.PathValue("id")))
 	})
+	mux.HandleFunc("PUT /api/pairings/{id}/folder", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Folder string `json:"folder"`
+		}
+		if !decode(w, r, &in) {
+			return
+		}
+		respond(w, struct{}{}, c.MoveToFolder(r.PathValue("id"), in.Folder))
+	})
+	mux.HandleFunc("POST /api/folders", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Name string `json:"name"`
+		}
+		if !decode(w, r, &in) {
+			return
+		}
+		out, err := c.CreateFolder(in.Name)
+		respond(w, out, err)
+	})
+	mux.HandleFunc("PUT /api/folders/{id}", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Name string `json:"name"`
+		}
+		if !decode(w, r, &in) {
+			return
+		}
+		respond(w, struct{}{}, c.RenameFolder(r.PathValue("id"), in.Name))
+	})
+	mux.HandleFunc("DELETE /api/folders/{id}", func(w http.ResponseWriter, r *http.Request) {
+		respond(w, struct{}{}, c.DeleteFolder(r.PathValue("id")))
+	})
+	mux.HandleFunc("PUT /api/layout", func(w http.ResponseWriter, r *http.Request) {
+		var in Layout
+		if !decode(w, r, &in) {
+			return
+		}
+		respond(w, struct{}{}, c.SetLayout(in))
+	})
 	// кадр камеры или картинка: PNG / JPEG телом запроса или {"image": base64}
 	mux.HandleFunc("POST /api/qr", func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(io.LimitReader(r.Body, 24<<20))
@@ -240,7 +278,7 @@ func fail(w http.ResponseWriter, code int, err error) {
 
 func respond(w http.ResponseWriter, v any, err error) {
 	switch {
-	case errors.Is(err, errNoPairing):
+	case errors.Is(err, errNoPairing), errors.Is(err, errNoFolder):
 		fail(w, http.StatusNotFound, err)
 	case err != nil:
 		fail(w, http.StatusUnprocessableEntity, err)

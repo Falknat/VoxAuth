@@ -504,7 +504,7 @@ func (l *link) view() PairingView {
 	v := PairingView{
 		ID: l.p.ID, Name: l.p.Name, Label: l.p.Label, Icon: l.p.Icon, Comment: l.p.Comment, URLs: slices.Clone(l.p.URLs),
 		Biometric: l.p.Biometric, Alias: l.p.Alias, Created: l.p.Created, State: l.state, Error: T(l.err), Demo: l.p.Mode == modeDemo,
-		Requests: make([]protocol.Request, 0, len(l.reqs)), Links: l.localLinks(),
+		Folder: l.p.Folder, Order: l.p.Order, Requests: make([]protocol.Request, 0, len(l.reqs)), Links: l.localLinks(),
 	}
 	for _, r := range l.reqs {
 		v.Requests = append(v.Requests, r)

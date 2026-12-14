@@ -109,6 +109,8 @@ var enParts = [][2]string{
 	{"привязка устарела — отсканируйте код заново", "the pairing has expired — scan the code again"},
 	{"страница не дала ключ отпечатка", "the page did not provide a fingerprint key"},
 	{"привязки нет", "no such pairing"},
+	{"папки нет", "no such folder"},
+	{"нужно название папки", "a folder name is required"},
 	{"имя длиннее 64 знаков", "the name is longer than 64 characters"},
 	{"неверное имя иконки", "invalid icon name"},
 	{"отпечаток не подтверждён", "fingerprint not confirmed"},

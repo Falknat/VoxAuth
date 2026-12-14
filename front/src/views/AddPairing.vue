@@ -93,6 +93,8 @@ async function finish() {
     } else if (out.pairing) {
       doneName.value = out.name
       step.value = 'done'
+      // привязали из открытой папки — туда и кладём
+      if (store.tab === 'pairings' && store.folder) await api.moveTo(out.pairing, store.folder).catch(() => {})
       refresh()
     }
   } catch (e) {

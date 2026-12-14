@@ -54,6 +54,13 @@ export const api = {
   forget: (id) => call('POST', `/api/pairings/${encodeURIComponent(id)}/forget`),
   // тестовый проект: прислать себе вопрос
   demoAsk: (id) => call('POST', `/api/pairings/${encodeURIComponent(id)}/demo`),
+  // папки: только на этом устройстве; folder '' — общий список
+  moveTo: (id, folder) => call('PUT', `/api/pairings/${encodeURIComponent(id)}/folder`, { folder }),
+  createFolder: (name) => call('POST', '/api/folders', { name }),
+  renameFolder: (id, name) => call('PUT', `/api/folders/${encodeURIComponent(id)}`, { name }),
+  deleteFolder: (id) => call('DELETE', `/api/folders/${encodeURIComponent(id)}`),
+  // порядок: { root: [id папок и привязок], folders: { id папки: [id привязок] } }
+  layout: (layout) => call('PUT', '/api/layout', layout),
   // картинка в JSON base64: на iOS тело-Blob до программы не доходит
   qr: async (blob) => call('POST', '/api/qr', { image: await base64(blob) }),
   show: () => call('POST', '/api/show'),

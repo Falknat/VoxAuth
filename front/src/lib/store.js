@@ -6,9 +6,12 @@ import { t } from './i18n.js'
 export const store = reactive({
   ready: false,
   error: '',
-  state: { version: '', platform: '', external: false, biometry: '', pairings: [] },
+  state: { version: '', platform: '', external: false, biometry: '', pairings: [], folders: [] },
   tab: 'requests', // requests | pairings
+  folder: '', // id открытой папки на вкладке проектов; '' — общий список
   adding: false,
+  newFolder: false, // экран новой папки
+  removeFor: '', // id привязки на экране удаления
   transfer: false, // экран переноса на другое устройство
   iconFor: '', // id привязки, которой выбирают иконку
   linksFor: '', // id привязки, чей список привязок открыт

@@ -87,8 +87,9 @@ type Core struct {
 	cancel context.CancelFunc
 
 	mu     sync.Mutex
-	links  map[string]*link
-	drafts map[string]*draft
+	links   map[string]*link
+	folders map[string]Folder
+	drafts  map[string]*draft
 	subs   map[chan Event]struct{}
 }
 
@@ -121,13 +122,22 @@ func Open(o Options) (*Core, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	c := &Core{
 		opt: o, st: st, hc: hc, pc: pc, ctx: ctx, cancel: cancel,
-		links: map[string]*link{}, drafts: map[string]*draft{}, subs: map[chan Event]struct{}{},
+		links: map[string]*link{}, folders: map[string]Folder{}, drafts: map[string]*draft{},
+		subs: map[chan Event]struct{}{},
 	}
 	c.active.Store(true)
 	list, err := st.allPairings()
 	if err != nil {
 		st.close()
 		return nil, err
+	}
+	folders, err := st.folders.List()
+	if err != nil {
+		st.close()
+		return nil, err
+	}
+	for _, f := range folders {
+		c.folders[f.ID] = f
 	}
 	for _, p := range list {
 		c.startLink(p, nil)
@@ -258,6 +268,8 @@ type PairingView struct {
 	Requests  []protocol.Request `json:"requests"`
 	Links     *protocol.Links    `json:"links,omitempty"` // список привязок от проекта
 	Demo      bool               `json:"demo,omitempty"`  // тестовый проект: вопрос — по кнопке (DemoAsk)
+	Folder    string             `json:"folder,omitempty"`
+	Order     int                `json:"order,omitempty"`
 }
 
 // State — всё, что рисует страница.
@@ -267,6 +279,7 @@ type State struct {
 	External bool          `json:"external"`
 	Biometry string        `json:"biometry"`
 	Pairings []PairingView `json:"pairings"`
+	Folders  []Folder      `json:"folders"`
 }
 
 func (c *Core) State() State {
@@ -276,6 +289,7 @@ func (c *Core) State() State {
 	}
 	c.mu.Lock()
 	links := c.linkList()
+	s.Folders = c.folderList()
 	c.mu.Unlock()
 	for _, l := range links {
 		s.Pairings = append(s.Pairings, l.view())

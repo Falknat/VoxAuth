@@ -123,14 +123,39 @@ const en = {
   'Отвязать': 'Unpair',
   'Проектов нет': 'No projects',
   'Привяжите сайт или сервис, который поддерживает vAuth.': 'Pair a site or service that supports vAuth.',
-  'Отвязать «{name}»?': 'Unpair “{name}”?',
-  'Проект перестанет присылать вопросы на это устройство. Вернуть можно только новой привязкой.':
-    'The project will stop sending questions to this device. Only a new pairing can bring it back.',
-  'Убрать «{name}» с устройства?': 'Remove “{name}” from this device?',
-  'Проект об этом не узнает и будет считать устройство привязанным, но его вопросы сюда больше не придут. Вернуть можно только новой привязкой.':
-    'The project will not be told and will still consider this device paired, but its questions will no longer arrive here. Only a new pairing can bring it back.',
-  'Убрать': 'Remove',
+  'Удалить «{name}»?': 'Delete “{name}”?',
+  'Только отсюда': 'This device only',
+  'Способ удаления': 'How to delete',
+  'Проект узнает об этом и перестанет присылать вопросы на это устройство. Вернуть можно только новой привязкой.':
+    'The project is told and stops sending questions to this device. Only a new pairing can bring it back.',
+  'Проект об этом не узнает и будет считать устройство привязанным, но его вопросы сюда больше не придут. Подходит, если проект недоступен или устройство уже отвязали на его стороне.':
+    'The project is not told and still considers this device paired, but its questions will no longer arrive here. Use this if the project is unreachable or the device was already unpaired on its side.',
+  'Отвязать проект': 'Unpair project',
+  'Убрать с устройства': 'Remove from device',
   '«{name}» убран с устройства': '“{name}” removed from this device',
+
+  // папки
+  'Создать': 'Create',
+  'Что создать?': 'What to create?',
+  'Папки помогают держать вместе привязки одного проекта и расставлять их как удобно.': 'Folders keep pairings of one project together and let you arrange them the way you like.',
+  'Создать папку': 'Create a folder',
+  'Новая папка': 'New folder',
+  'Название папки': 'Folder name',
+  'Например, «Серверы» или «Работа»': 'E.g. “Servers” or “Work”',
+  'Перетаскивайте в папку проекты из общего списка. Папки есть только на этом устройстве — проекты о них не знают.': 'Drag projects into the folder from the main list. Folders exist only on this device — projects don’t know about them.',
+  'Папка «{name}» создана': 'Folder “{name}” created',
+  'Открыть': 'Open',
+  'пусто': 'empty',
+  'Удалить': 'Delete',
+  'Удалить папку': 'Delete folder',
+  'Удалить папку «{name}»?': 'Delete folder “{name}”?',
+  'Проекты из неё вернутся в общий список — отвязывать их не нужно.': 'Its projects go back to the main list — they stay paired.',
+  'Папка «{name}» удалена': 'Folder “{name}” deleted',
+  'Папка пуста': 'The folder is empty',
+  'Перетащите сюда проекты из общего списка или привяжите новый — он появится в этой папке.': 'Drag projects here from the main list, or pair a new one — it will land in this folder.',
+  'Отпустите здесь — проект вернётся в общий список': 'Drop here to move the project back to the main list',
+  '«{name}» — в папке «{folder}»': '“{name}” moved to “{folder}”',
+  '«{name}» — в общем списке': '“{name}” moved to the main list',
 
   // список привязок
   'Отменить': 'Revoke',
