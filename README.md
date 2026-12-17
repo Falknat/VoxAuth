@@ -24,6 +24,12 @@
   <img src="platforms/app/brand/promo/en.png" alt="VoxAuth — requests, projects, allowed IPs">
 </p>
 
+<p align="center">
+  <a href="https://apps.apple.com/app/voxauth/id6844810733"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" height="54" alt="Download on the App Store"></a>
+  <br>
+  <sub>Android, Windows, macOS, Linux — <a href="https://github.com/Falknat/VoxAuth/releases">Releases</a></sub>
+</p>
+
 <!-- swipe demo: put the recording into platforms/app/brand/promo/swipe.gif and uncomment
 <p align="center">
   <img src="platforms/app/brand/promo/swipe.gif" width="320" alt="A login question arrives and is allowed with one swipe">
@@ -90,7 +96,7 @@ as with a real project, but nothing leaves the device.
 <img src="demo-qr.png" width="160" align="right" alt="Test project QR code: vauth1:demo">
 
 1. Install VoxAuth (Android, Windows, macOS, Linux — [Releases](https://github.com/Falknat/VoxAuth/releases);
-   iOS — TestFlight).
+   iOS — [App Store](https://apps.apple.com/app/voxauth/id6844810733)).
 2. Tap **+** and scan this QR code — or paste `vauth1:demo` into the key field and tap **Continue**.
 3. Tap **Pair**: **Test project** appears under **Projects**.
 4. Tap its row or the bell — a sign-in request opens with sound (or as a notification when the app

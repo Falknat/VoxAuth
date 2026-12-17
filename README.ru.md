@@ -24,6 +24,12 @@
   <img src="platforms/app/brand/promo/ru.png" alt="VoxAuth — запросы, проекты, разрешённые IP">
 </p>
 
+<p align="center">
+  <a href="https://apps.apple.com/app/voxauth/id6844810733"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ru-ru" height="54" alt="Загрузите в App Store"></a>
+  <br>
+  <sub>Android, Windows, macOS, Linux — <a href="https://github.com/Falknat/VoxAuth/releases">Releases</a></sub>
+</p>
+
 <!-- демо свайпа: положить запись в platforms/app/brand/promo/swipe.gif и раскомментировать
 <p align="center">
   <img src="platforms/app/brand/promo/swipe.gif" width="320" alt="Приходит вопрос о входе, его разрешают одним свайпом">
@@ -90,7 +96,7 @@ sequenceDiagram
 <img src="demo-qr.png" width="160" align="right" alt="QR тестового проекта: vauth1:demo">
 
 1. Установите VoxAuth (Android, Windows, macOS, Linux — [Releases](https://github.com/Falknat/VoxAuth/releases);
-   iOS — TestFlight).
+   iOS — [App Store](https://apps.apple.com/app/voxauth/id6844810733)).
 2. Нажмите **+** и отсканируйте этот QR — или вставьте в поле ключа `vauth1:demo` и нажмите
    **Продолжить**.
 3. Нажмите **Привязать**: в **Проектах** появится **Тестовый проект**.
